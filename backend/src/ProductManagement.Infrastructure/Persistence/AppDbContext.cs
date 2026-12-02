@@ -15,6 +15,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Category> Categories => Set<Category>();
 
+    public void SetOriginalRowVersion(Product product, byte[] rowVersion)
+    {
+        Entry(product).Property(p => p.RowVersion).OriginalValue = rowVersion;
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasSequence<int>(ProductIdSequenceName, DefaultSchema)

@@ -10,5 +10,7 @@ public interface IApplicationDbContext
 
     DbSet<Category> Categories { get; }
 
+    void SetOriginalRowVersion(Product product, byte[] rowVersion);
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
