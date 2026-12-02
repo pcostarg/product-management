@@ -32,3 +32,6 @@ trim_trailing_whitespace = false
 
 [**/Migrations/*.cs]
 generated_code = true
+
+[**/*.feature.cs]
+generated_code = true
