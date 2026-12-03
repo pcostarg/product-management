@@ -1,0 +1,86 @@
+<section class="filter-bar" aria-label="Product filters">
+  <div class="filter-group filter-group--search">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+      <mat-label>Search by product name</mat-label>
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input
+        matInput
+        type="text"
+        [formControl]="searchControl"
+        placeholder="e.g. Lens, Frame..."
+        aria-label="Search by product name"
+      />
+      @if (searchControl.value) {
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          aria-label="Clear search"
+          (click)="clearSearch()"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
+
+  <div class="filter-divider" aria-hidden="true"></div>
+
+  <form
+    class="filter-group filter-group--stock"
+    [formGroup]="stockRangeForm"
+    (ngSubmit)="onApplyStockRange()"
+    aria-label="Filter by stock range"
+  >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="bound-field">
+      <mat-label>Min stock</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        step="1"
+        formControlName="min"
+        aria-label="Minimum stock"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="bound-field">
+      <mat-label>Max stock</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        step="1"
+        formControlName="max"
+        aria-label="Maximum stock"
+      />
+    </mat-form-field>
+
+    <button
+      mat-stroked-button
+      type="submit"
+      [disabled]="loading()"
+      class="apply-btn"
+    >
+      <mat-icon aria-hidden="true">filter_list</mat-icon>
+      Filter stock
+    </button>
+
+    @if (activeFilter().mode !== 'all') {
+      <button
+        mat-button
+        type="button"
+        [disabled]="loading()"
+        (click)="onClear()"
+        class="clear-btn"
+      >
+        <mat-icon aria-hidden="true">restart_alt</mat-icon>
+        Clear
+      </button>
+    }
+  </form>
+
+  @if (rangeError(); as error) {
+    <p class="range-error" role="alert">{{ error }}</p>
+  }
+</section>

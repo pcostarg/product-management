@@ -1,0 +1,87 @@
+.table-container {
+  overflow-x: auto;
+  transition: opacity 150ms ease;
+
+  &.table-container--loading {
+    opacity: 0.65;
+  }
+}
+
+.product-table {
+  width: 100%;
+  background-color: transparent;
+}
+
+.product-row {
+  transition: background-color 120ms ease;
+
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.03);
+  }
+}
+
+.mono-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+}
+
+.product-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  max-width: 320px;
+}
+
+.product-link {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.product-desc {
+  font-size: 0.78rem;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.category-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background-color: #eef2ff;
+  color: #1e3a8a;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.category-chip--empty {
+    background-color: #f1f5f9;
+    color: #64748b;
+  }
+}
+
+.numeric-header,
+.numeric-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actions-header,
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.delete-btn {
+  color: var(--mat-sys-error);
+}

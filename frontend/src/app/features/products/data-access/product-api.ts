@@ -12,6 +12,8 @@ import {
 
 @Service()
 export class ProductApi {
+  private static readonly MAX_STOCK_BOUND = 2_147_483_647;
+
   private readonly http = inject(HttpClient);
   private readonly productsUrl = '/api/products';
   private readonly categoriesUrl = '/api/categories';
@@ -69,13 +71,11 @@ export class ProductApi {
     page = 1,
     pageSize: number = PRODUCT_CONSTRAINTS.DEFAULT_PAGE_SIZE,
   ): Observable<PagedResponse<ProductResponse>> {
-    let params = this.buildPaginationParams(page, pageSize);
-    if (min !== null) {
-      params = params.set('min', min);
-    }
-    if (max !== null) {
-      params = params.set('max', max);
-    }
+    const resolvedMin = min ?? 0;
+    const resolvedMax = max ?? ProductApi.MAX_STOCK_BOUND;
+    const params = this.buildPaginationParams(page, pageSize)
+      .set('min', resolvedMin)
+      .set('max', resolvedMax);
     return this.http.get<PagedResponse<ProductResponse>>(`${this.productsUrl}/stock-level`, {
       params,
     });

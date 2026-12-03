@@ -178,19 +178,40 @@ describe('ProductApi', () => {
     });
   });
 
-  it('filters products by stock level and omits null bounds', () => {
+  it('filters products by stock level and defaults omitted min/max bounds', () => {
     api.getByStockLevel(5, null, 1, 10).subscribe();
 
     const reqMinOnly = httpTesting.expectOne(
       (r) =>
         r.url === '/api/products/stock-level' &&
         r.params.get('min') === '5' &&
-        !r.params.has('max') &&
+        r.params.get('max') === '2147483647' &&
         r.params.get('page') === '1' &&
         r.params.get('pageSize') === '10',
     );
     expect(reqMinOnly.request.method).toBe('GET');
     reqMinOnly.flush({
+      items: [],
+      page: 1,
+      pageSize: 10,
+      totalCount: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    });
+
+    api.getByStockLevel(null, 20, 1, 10).subscribe();
+
+    const reqMaxOnly = httpTesting.expectOne(
+      (r) =>
+        r.url === '/api/products/stock-level' &&
+        r.params.get('min') === '0' &&
+        r.params.get('max') === '20' &&
+        r.params.get('page') === '1' &&
+        r.params.get('pageSize') === '10',
+    );
+    expect(reqMaxOnly.request.method).toBe('GET');
+    reqMaxOnly.flush({
       items: [],
       page: 1,
       pageSize: 10,

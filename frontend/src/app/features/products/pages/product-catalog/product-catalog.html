@@ -1,0 +1,105 @@
+<div class="catalog-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Product Catalog</h1>
+      <p class="page-subtitle">Manage products, monitor stock thresholds, and filter inventory.</p>
+    </div>
+
+    <button mat-flat-button type="button" (click)="onCreateProduct()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Add Product
+    </button>
+  </header>
+
+  <section class="kpi-grid" aria-label="Inventory summary">
+    <mat-card appearance="outlined" class="kpi-card">
+      <span class="kpi-label">Total Products</span>
+      <strong class="kpi-value">{{ store.totalCount() }}</strong>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="kpi-card">
+      <span class="kpi-label">Units on Page</span>
+      <strong class="kpi-value">{{ store.totalStockOnPage() }}</strong>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="kpi-card kpi-card--warning">
+      <span class="kpi-label">Low Stock</span>
+      <strong class="kpi-value">{{ store.lowStockCountOnPage() }}</strong>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="kpi-card kpi-card--danger">
+      <span class="kpi-label">Out of Stock</span>
+      <strong class="kpi-value">{{ store.outOfStockCountOnPage() }}</strong>
+    </mat-card>
+  </section>
+
+  <app-product-filter-bar
+    [activeFilter]="store.filter()"
+    [loading]="store.loading()"
+    (searchChange)="store.searchByName($event)"
+    (stockRangeApply)="store.filterByStockLevel($event.min, $event.max)"
+    (clear)="store.clearFilters()"
+  />
+
+  @if (store.error(); as error) {
+    <div class="error-banner" role="alert">
+      <div class="error-banner-text">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <div>
+          <strong>{{ error.title }}</strong>
+          <p>{{ error.detail }}</p>
+        </div>
+      </div>
+
+      <button mat-stroked-button type="button" (click)="store.loadProducts()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <mat-card appearance="outlined" class="catalog-card">
+    @if (store.loading() || store.mutating()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (store.isEmpty() && !store.error()) {
+      <div class="empty-state">
+        <mat-icon class="empty-icon" aria-hidden="true">inventory_2</mat-icon>
+        @if (store.isFiltered()) {
+          <h2>No matching products</h2>
+          <p>Try adjusting your search query or stock range filter.</p>
+          <button mat-stroked-button type="button" (click)="store.clearFilters()">
+            Clear filters
+          </button>
+        } @else {
+          <h2>No products yet</h2>
+          <p>Get started by adding your first product to the catalog.</p>
+          <button mat-flat-button type="button" (click)="onCreateProduct()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Add product
+          </button>
+        }
+      </div>
+    } @else {
+      <app-product-table
+        [products]="store.products()"
+        [loading]="store.loading()"
+        [mutating]="store.mutating()"
+        (edit)="onEditProduct($event)"
+        (adjustStock)="onAdjustStock($event)"
+        (delete)="onDeleteProduct($event)"
+      />
+
+      <mat-paginator
+        [length]="store.totalCount()"
+        [pageIndex]="store.page() - 1"
+        [pageSize]="store.pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [disabled]="store.loading()"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+        aria-label="Product catalog pagination"
+      />
+    }
+  </mat-card>
+</div>

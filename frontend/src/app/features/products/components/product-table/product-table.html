@@ -1,0 +1,103 @@
+<div class="table-container" [class.table-container--loading]="loading()">
+  <table mat-table [dataSource]="products()" class="product-table">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let product" class="mono-cell">#{{ product.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Product</th>
+      <td mat-cell *matCellDef="let product">
+        <div class="product-name-cell">
+          <a class="product-link" [routerLink]="['/products', product.id]">
+            {{ product.name }}
+          </a>
+          @if (product.description) {
+            <span class="product-desc">{{ product.description }}</span>
+          }
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="sku">
+      <th mat-header-cell *matHeaderCellDef>SKU</th>
+      <td mat-cell *matCellDef="let product" class="mono-cell">
+        {{ product.sku || '—' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="category">
+      <th mat-header-cell *matHeaderCellDef>Category</th>
+      <td mat-cell *matCellDef="let product">
+        <span class="category-chip" [class.category-chip--empty]="!product.categoryName">
+          {{ product.categoryName || 'Uncategorized' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="price">
+      <th mat-header-cell *matHeaderCellDef class="numeric-header">Price</th>
+      <td mat-cell *matCellDef="let product" class="numeric-cell">
+        {{ product.price | currency: 'EUR' : 'symbol' : '1.2-2' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="stock">
+      <th mat-header-cell *matHeaderCellDef>Stock</th>
+      <td mat-cell *matCellDef="let product">
+        <app-stock-badge
+          [quantity]="product.stockQuantity"
+          [lowStockThreshold]="lowStockThreshold"
+        />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+      <td mat-cell *matCellDef="let product" class="actions-cell">
+        <a
+          mat-icon-button
+          [routerLink]="['/products', product.id]"
+          matTooltip="View details"
+          [attr.aria-label]="'View details for ' + product.name"
+        >
+          <mat-icon>visibility</mat-icon>
+        </a>
+        <button
+          mat-icon-button
+          type="button"
+          [disabled]="mutating()"
+          matTooltip="Adjust stock"
+          [attr.aria-label]="'Adjust stock for ' + product.name"
+          (click)="adjustStock.emit(product)"
+        >
+          <mat-icon>inventory</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          [disabled]="mutating()"
+          matTooltip="Edit product"
+          [attr.aria-label]="'Edit ' + product.name"
+          (click)="edit.emit(product)"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          class="delete-btn"
+          [disabled]="mutating()"
+          matTooltip="Delete product"
+          [attr.aria-label]="'Delete ' + product.name"
+          (click)="delete.emit(product)"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns" class="product-row"></tr>
+  </table>
+</div>
