@@ -6,7 +6,7 @@ A full-stack product and inventory management application built with **.NET 10 (
 
 - [.NET 10+ SDK](https://dotnet.microsoft.com/download) (solution targets `net10.0` LTS)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or Docker Engine + Compose plugin (Linux)
-- [Node.js (LTS)](https://nodejs.org/) and Angular CLI (for the frontend)
+- [Node.js 22+ (LTS)](https://nodejs.org/) and Angular CLI 22+ (`npm install -g @angular/cli`) for the frontend
 
 ---
 
@@ -60,6 +60,18 @@ dotnet run --project src/ProductManagement.Api
 - **Health Check:** `http://localhost:5000/health`
 
 *(To manage EF Core migrations manually from `backend/`: `dotnet tool restore` then `dotnet tool run dotnet-ef migrations add <Name> --project src/ProductManagement.Infrastructure --startup-project src/ProductManagement.Infrastructure --output-dir Persistence/Migrations`.)*
+
+### 3. Run the Angular Frontend
+
+Ensure the backend API is running on `http://localhost:5000`, then start the Angular development server (`frontend/proxy.conf.json` forwards `/api` requests to `http://localhost:5000`):
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+- **Frontend URL:** `http://localhost:4200`
 
 ---
 
@@ -153,6 +165,65 @@ dotnet test --project tests/ProductManagement.IntegrationTests/ProductManagement
 
 ---
 
-## Frontend
+## Frontend Architecture
 
-*(To be documented during frontend implementation.)*
+The frontend is built with **Angular 22.3 (Standalone, Zoneless)**, **Angular Material (M3)**, **Typed Reactive Forms**, and **Signals**, organized around a feature-based architecture:
+
+```text
+frontend/
+├── proxy.conf.json                        # Dev proxy forwarding /api -> http://localhost:5000
+└── src/app/
+    ├── app.config.ts                      # Router (withComponentInputBinding) + HttpClient + ProblemDetails interceptor
+    ├── app.routes.ts                      # Lazy-loaded /products feature routes
+    ├── core/
+    │   ├── http/                          # PagedResponse<T>, ApiError, ProblemDetails functional interceptor
+    │   ├── layout/app-shell/              # Sticky Material toolbar and page container
+    │   └── notifications/                 # MatSnackBar NotificationService
+    ├── shared/
+    │   └── components/                    # Reusable ConfirmDialog and StockBadge components
+    └── features/products/
+        ├── products.routes.ts             # /products (catalog) and /products/:id (detail)
+        ├── models/                        # Product & Category TypeScript contracts + UI constraints
+        ├── data-access/
+        │   ├── product-api.ts             # Pure HTTP client for all 10 product/category endpoints
+        │   └── products-store.ts          # Signal-based facade/store with cancellable queries & KPIs
+        ├── pages/
+        │   ├── product-catalog/           # Smart catalog view: KPIs, filter bar, table, paginator, dialogs
+        │   └── product-detail/            # Smart detail view: metadata, quick stock actions, edit/delete
+        └── components/
+            ├── product-filter-bar/        # Debounced (300ms) name search + stock-level range filter
+            ├── product-table/             # Material table with stock badges and row actions
+            ├── product-form-dialog/       # Typed Reactive Form for Create/Edit + 400/409 handling
+            └── stock-adjust-dialog/       # Add/Decrement stock modal with live stock projection
+```
+
+### Key Frontend Architectural Decisions & Trade-offs
+
+1. **Feature-Based Architecture + Native Signal Store (`ProductsStore`)**
+   - Rather than adding NgRx Actions/Reducers/Effects boilerplate for a single-domain catalog, `ProductsStore` uses Angular's native `signal()` and `computed()` primitives as a cohesive facade between smart pages/dialogs and `ProductApi`.
+   - List queries run through a cancellable RxJS `Subject` + `switchMap` + `takeUntilDestroyed()` pipeline so rapid search, filtering, and pagination automatically cancel stale in-flight requests, while mutations keep both the paged list and `selectedProduct` synchronized.
+
+2. **Modern Standalone & Zoneless Angular 22.3**
+   - Uses standalone components (no `NgModule`s), `OnPush` change detection by default, Angular 22's `@Service()` decorator, `inject()` DI, signal `input()`/`output()`, `withComponentInputBinding()`, and lazy-loaded feature routes.
+
+3. **Centralized RFC 7807 `ProblemDetails` Interceptor**
+   - `problemDetailsInterceptor` catches `HttpErrorResponse` instances globally and normalizes `400` validation dictionaries, `404` not-found responses, `409` conflicts, and status `0` network errors into typed `ApiError` objects.
+
+4. **Typed Reactive Forms + Angular Material M3**
+   - Uses `NonNullableFormBuilder` for compile-time form safety and seamless Angular Material form-field integration.
+   - Client-side rules mirror backend length and range limits for instant UX feedback, while server `400` field errors map back onto individual controls, `409` concurrency conflicts (`RowVersion`) offer an inline **Reload latest** recovery flow, and `409` insufficient-stock responses surface directly inside the stock adjustment dialog.
+
+5. **Optional Single-Bound Stock Filter UX**
+   - The backend `GET /api/products/stock-level` endpoint requires both `min` and `max` integer query parameters. To let users filter by **min-only** or **max-only** without cluttering the form inputs, `ProductApi.getByStockLevel` transparently defaults omitted `min` to `0` and omitted `max` to `2147483647` (`Int32.MaxValue`).
+
+### Running Frontend Tests & Build
+
+```bash
+cd frontend
+
+# Run Vitest unit tests
+npx ng test --watch=false
+
+# Production build
+npm run build
+```
