@@ -41,6 +41,30 @@ public sealed class UpdateProductValidatorTests
     }
 
     [Fact]
+    public void Validate_WithWrongLengthBase64RowVersion_ShouldFail()
+    {
+        string fourByteBase64 = Convert.ToBase64String([1, 2, 3, 4]);
+        UpdateProductRequest request = new("Updated Product", null, null, 19.99m, 20, null, fourByteBase64);
+
+        ValidationResult result = _validator.Validate(request);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UpdateProductRequest.RowVersion));
+    }
+
+    [Fact]
+    public void Validate_WithOversizedRowVersion_ShouldFailSafely()
+    {
+        string oversized = new('A', 20_000);
+        UpdateProductRequest request = new("Updated Product", null, null, 19.99m, 20, null, oversized);
+
+        ValidationResult result = _validator.Validate(request);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(UpdateProductRequest.RowVersion));
+    }
+
+    [Fact]
     public void Validate_WithEmptyNameAndNegativeValues_ShouldFail()
     {
         UpdateProductRequest request = new(string.Empty, null, null, -5m, -2);

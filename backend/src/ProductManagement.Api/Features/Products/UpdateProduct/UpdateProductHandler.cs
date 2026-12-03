@@ -25,20 +25,9 @@ internal sealed class UpdateProductValidator : AbstractValidator<UpdateProductRe
         ProductValidationRules.AddCommonRules(this);
 
         RuleFor(r => r.RowVersion)
-            .Must(BeValidBase64)
+            .Must(RowVersionParser.IsValid)
             .When(r => !string.IsNullOrWhiteSpace(r.RowVersion))
-            .WithMessage("RowVersion must be a valid Base64-encoded concurrency token.");
-    }
-
-    private static bool BeValidBase64(string? rowVersion)
-    {
-        if (string.IsNullOrWhiteSpace(rowVersion))
-        {
-            return true;
-        }
-
-        Span<byte> buffer = stackalloc byte[rowVersion.Length];
-        return Convert.TryFromBase64String(rowVersion, buffer, out _);
+            .WithMessage("RowVersion must be a valid 8-byte Base64-encoded concurrency token.");
     }
 }
 
@@ -59,15 +48,14 @@ internal sealed class UpdateProductHandler(IApplicationDbContext dbContext)
 
         if (!string.IsNullOrWhiteSpace(command.RowVersion))
         {
-            byte[] rowVersion = new byte[command.RowVersion.Length];
-            if (!Convert.TryFromBase64String(command.RowVersion, rowVersion, out int bytesWritten))
+            if (!RowVersionParser.TryParse(command.RowVersion, out byte[] rowVersion))
             {
                 return Error.Validation(
                     "Products.InvalidRowVersion",
-                    "RowVersion must be a valid Base64-encoded concurrency token.");
+                    "RowVersion must be a valid 8-byte Base64-encoded concurrency token.");
             }
 
-            dbContext.SetOriginalRowVersion(product, rowVersion[..bytesWritten]);
+            dbContext.SetOriginalRowVersion(product, rowVersion);
         }
 
         string? categoryName = null;
@@ -121,4 +109,38 @@ internal sealed class UpdateProductHandler(IApplicationDbContext dbContext)
 
         return ProductResponse.FromEntity(product, categoryName);
     }
+}
+
+internal static class RowVersionParser
+{
+    private const int ByteLength = 8;
+    private const int Base64Length = 12;
+
+    public static bool IsValid(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+
+        Span<byte> buffer = stackalloc byte[ByteLength];
+        return TryDecode(value, buffer);
+    }
+
+    public static bool TryParse(string value, out byte[] bytes)
+    {
+        bytes = new byte[ByteLength];
+        if (TryDecode(value, bytes))
+        {
+            return true;
+        }
+
+        bytes = [];
+        return false;
+    }
+
+    private static bool TryDecode(string value, Span<byte> destination) =>
+        value.Length == Base64Length
+        && Convert.TryFromBase64String(value, destination, out int bytesWritten)
+        && bytesWritten == ByteLength;
 }
