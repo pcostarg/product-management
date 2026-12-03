@@ -1,0 +1,25 @@
+<mat-toolbar color="primary" class="app-toolbar">
+  <div class="toolbar-inner">
+    <a class="brand" routerLink="/products">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      <span class="brand-title">Product Management</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a
+        mat-button
+        routerLink="/products"
+        routerLinkActive="nav-link--active"
+      >
+        <mat-icon aria-hidden="true">list_alt</mat-icon>
+        Products
+      </a>
+    </nav>
+  </div>
+</mat-toolbar>
+
+<main class="app-main">
+  <div class="page-container">
+    <ng-content />
+  </div>
+</main>

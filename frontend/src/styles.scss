@@ -1,0 +1,54 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: #f5f7fa;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.page-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.snack-success .mdc-snackbar__surface {
+  background-color: #1b5e20 !important;
+  color: #ffffff !important;
+}
+
+.snack-error .mdc-snackbar__surface {
+  background-color: #b71c1c !important;
+  color: #ffffff !important;
+}
+
+.snack-info .mdc-snackbar__surface {
+  background-color: #0d47a1 !important;
+  color: #ffffff !important;
+}

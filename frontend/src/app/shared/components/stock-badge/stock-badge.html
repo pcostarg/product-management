@@ -1,0 +1,9 @@
+<span
+  class="stock-badge"
+  [class]="'stock-badge stock-badge--' + status()"
+  [attr.aria-label]="quantity() + ' units — ' + label()"
+>
+  <span class="stock-dot" aria-hidden="true"></span>
+  <span class="stock-qty">{{ quantity() }}</span>
+  <span class="stock-label">{{ label() }}</span>
+</span>

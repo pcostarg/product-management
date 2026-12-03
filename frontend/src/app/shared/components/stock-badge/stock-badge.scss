@@ -1,0 +1,50 @@
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.stock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stock-qty {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-badge--in-stock {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+
+  .stock-dot {
+    background-color: #2e7d32;
+  }
+}
+
+.stock-badge--low-stock {
+  background-color: #fff3e0;
+  color: #e65100;
+
+  .stock-dot {
+    background-color: #ef6c00;
+  }
+}
+
+.stock-badge--out-of-stock {
+  background-color: #ffebee;
+  color: #b71c1c;
+
+  .stock-dot {
+    background-color: #c62828;
+  }
+}
