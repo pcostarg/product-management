@@ -13,7 +13,15 @@ import {
   ConfirmDialogData,
 } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ProductFilterBar } from '../../components/product-filter-bar/product-filter-bar';
+import {
+  ProductFormDialog,
+  ProductFormDialogData,
+} from '../../components/product-form-dialog/product-form-dialog';
 import { ProductTable } from '../../components/product-table/product-table';
+import {
+  StockAdjustDialog,
+  StockAdjustDialogData,
+} from '../../components/stock-adjust-dialog/stock-adjust-dialog';
 import { ProductsStore } from '../../data-access/products-store';
 import { PRODUCT_CONSTRAINTS, ProductResponse } from '../../models/product.models';
 
@@ -40,23 +48,50 @@ export class ProductCatalog implements OnInit {
 
   ngOnInit(): void {
     this.store.loadProducts();
-    void this.store.loadCategories();
+    void this.loadCategoriesSafe();
   }
 
   protected onPageChange(event: PageEvent): void {
     this.store.setPage(event.pageIndex + 1, event.pageSize);
   }
 
-  protected onCreateProduct(): void {
-    this.notifications.info('Create/Edit and Stock Adjustment dialogs will be added in Chunk 4.');
+  protected async onCreateProduct(): Promise<void> {
+    const categories = await this.loadCategoriesSafe();
+    this.dialog.open<ProductFormDialog, ProductFormDialogData, ProductResponse | undefined>(
+      ProductFormDialog,
+      {
+        width: '560px',
+        data: {
+          mode: 'create',
+          categories,
+        },
+      },
+    );
   }
 
-  protected onEditProduct(_product: ProductResponse): void {
-    this.notifications.info('Create/Edit and Stock Adjustment dialogs will be added in Chunk 4.');
+  protected async onEditProduct(product: ProductResponse): Promise<void> {
+    const categories = await this.loadCategoriesSafe();
+    this.dialog.open<ProductFormDialog, ProductFormDialogData, ProductResponse | undefined>(
+      ProductFormDialog,
+      {
+        width: '560px',
+        data: {
+          mode: 'edit',
+          product,
+          categories,
+        },
+      },
+    );
   }
 
-  protected onAdjustStock(_product: ProductResponse): void {
-    this.notifications.info('Create/Edit and Stock Adjustment dialogs will be added in Chunk 4.');
+  protected onAdjustStock(product: ProductResponse): void {
+    this.dialog.open<StockAdjustDialog, StockAdjustDialogData, ProductResponse | undefined>(
+      StockAdjustDialog,
+      {
+        width: '440px',
+        data: { product },
+      },
+    );
   }
 
   protected async onDeleteProduct(product: ProductResponse): Promise<void> {
@@ -83,6 +118,14 @@ export class ProductCatalog implements OnInit {
       } else {
         this.notifications.error('Failed to delete product.');
       }
+    }
+  }
+
+  private async loadCategoriesSafe() {
+    try {
+      return await this.store.loadCategories();
+    } catch {
+      return this.store.categories();
     }
   }
 }

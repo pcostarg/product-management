@@ -1,0 +1,163 @@
+<div class="detail-page">
+  <div class="top-bar">
+    <a mat-button routerLink="/products">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      Back to Catalog
+    </a>
+  </div>
+
+  @if (store.detailLoading() || store.mutating()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (parsedId() === null) {
+    <mat-card appearance="outlined" class="state-card">
+      <mat-icon color="warn" aria-hidden="true">warning_amber</mat-icon>
+      <h2>Invalid Product ID</h2>
+      <p>"{{ id() }}" is not a valid numeric product identifier.</p>
+      <a mat-flat-button routerLink="/products">Return to Catalog</a>
+    </mat-card>
+  } @else if (store.detailError(); as error) {
+    <mat-card appearance="outlined" class="state-card" role="alert">
+      <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+      <h2>{{ error.title }}</h2>
+      <p>{{ error.detail }}</p>
+      <div class="state-actions">
+        <button mat-stroked-button type="button" (click)="onRetry()">Retry</button>
+        <a mat-flat-button routerLink="/products">Return to Catalog</a>
+      </div>
+    </mat-card>
+  } @else if (store.selectedProduct(); as product) {
+    <mat-card appearance="outlined" class="detail-card">
+      <div class="detail-header">
+        <div class="title-block">
+          <div class="id-row">
+            <span class="product-id">#{{ product.id }}</span>
+            <span class="category-chip" [class.category-chip--empty]="!product.categoryName">
+              {{ product.categoryName || 'Uncategorized' }}
+            </span>
+            <app-stock-badge
+              [quantity]="product.stockQuantity"
+              [lowStockThreshold]="lowStockThreshold"
+            />
+          </div>
+          <h1 class="product-title">{{ product.name }}</h1>
+        </div>
+
+        <div class="header-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="store.mutating()"
+            (click)="onAdjustStock(product)"
+          >
+            <mat-icon aria-hidden="true">inventory</mat-icon>
+            Adjust Stock
+          </button>
+
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="store.mutating()"
+            (click)="onEdit(product)"
+          >
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Edit
+          </button>
+
+          <button
+            mat-stroked-button
+            type="button"
+            class="delete-btn"
+            [disabled]="store.mutating()"
+            (click)="onDelete(product)"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <section class="quick-stock-bar" aria-label="Quick stock adjustments">
+        <span class="quick-stock-label">Quick stock actions:</span>
+        <div class="quick-stock-buttons">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="store.mutating()"
+            (click)="onQuickAdd(product, 1)"
+          >
+            +1
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="store.mutating()"
+            (click)="onQuickAdd(product, 5)"
+          >
+            +5
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="store.mutating() || product.stockQuantity === 0"
+            (click)="onQuickDecrement(product, 1)"
+          >
+            -1
+          </button>
+          <button
+            mat-button
+            type="button"
+            [disabled]="store.mutating()"
+            (click)="onAdjustStock(product)"
+          >
+            Custom adjust...
+          </button>
+        </div>
+      </section>
+
+      <section class="metadata-grid" aria-label="Product details">
+        <div class="meta-item">
+          <span class="meta-label">Price</span>
+          <strong class="meta-value">
+            {{ product.price | currency: 'EUR' : 'symbol' : '1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">SKU</span>
+          <strong class="meta-value mono">{{ product.sku || '—' }}</strong>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Available Stock</span>
+          <strong class="meta-value">{{ product.stockQuantity }} units</strong>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Category</span>
+          <strong class="meta-value">{{ product.categoryName || 'Uncategorized' }}</strong>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Created (UTC)</span>
+          <strong class="meta-value">{{ product.createdAtUtc | date: 'medium' }}</strong>
+        </div>
+
+        <div class="meta-item">
+          <span class="meta-label">Last Updated (UTC)</span>
+          <strong class="meta-value">
+            {{ product.updatedAtUtc ? (product.updatedAtUtc | date: 'medium') : 'Never' }}
+          </strong>
+        </div>
+
+        <div class="meta-item meta-item--full">
+          <span class="meta-label">Description</span>
+          <p class="meta-description">
+            {{ product.description || 'No description provided.' }}
+          </p>
+        </div>
+      </section>
+    </mat-card>
+  }
+</div>

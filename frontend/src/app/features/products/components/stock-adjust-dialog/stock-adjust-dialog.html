@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>Adjust Stock — {{ data.product.name }}</h2>
+
+@if (submitting()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="dialog-content">
+    <p class="product-meta">Product #{{ data.product.id }}</p>
+
+    @if (serverError(); as errorMessage) {
+      <div class="server-error-banner" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <mat-button-toggle-group
+      formControlName="action"
+      aria-label="Stock adjustment operation"
+      class="action-toggle"
+    >
+      <mat-button-toggle value="add">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Add stock
+      </mat-button-toggle>
+      <mat-button-toggle value="decrement">
+        <mat-icon aria-hidden="true">remove</mat-icon>
+        Decrement stock
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Quantity</mat-label>
+      <input matInput type="number" min="1" step="1" formControlName="quantity" required />
+      @if (form.controls.quantity.hasError('required')) {
+        <mat-error>Quantity is required.</mat-error>
+      } @else if (form.controls.quantity.hasError('min')) {
+        <mat-error>Quantity must be at least 1.</mat-error>
+      } @else if (form.controls.quantity.hasError('pattern')) {
+        <mat-error>Quantity must be a whole number.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="stock-preview" [class.stock-preview--negative]="projectedStock() < 0">
+      <div>
+        <span class="preview-label">Current stock</span>
+        <strong>{{ data.product.stockQuantity }}</strong>
+      </div>
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      <div>
+        <span class="preview-label">Projected stock</span>
+        <strong>{{ projectedStock() }}</strong>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="submitting()" (click)="onCancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="submitting()">
+      Apply adjustment
+    </button>
+  </mat-dialog-actions>
+</form>

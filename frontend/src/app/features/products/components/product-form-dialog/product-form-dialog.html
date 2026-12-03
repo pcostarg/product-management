@@ -1,0 +1,140 @@
+<h2 mat-dialog-title>
+  {{ isEditMode ? 'Edit Product #' + data.product?.id : 'Create Product' }}
+</h2>
+
+@if (submitting() || reloading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="dialog-content">
+    @if (serverError(); as errorMessage) {
+      <div class="server-error-banner" role="alert">
+        <div class="server-error-body">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        @if (isConcurrencyConflict()) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="reloading()"
+            (click)="onReloadLatest()"
+          >
+            Reload latest
+          </button>
+        }
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Product name</mat-label>
+      <input
+        matInput
+        formControlName="name"
+        [maxlength]="constraints.MAX_NAME_LENGTH"
+        required
+      />
+      <mat-hint align="end">
+        {{ form.controls.name.value.length }} / {{ constraints.MAX_NAME_LENGTH }}
+      </mat-hint>
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Product name is required.</mat-error>
+      } @else if (form.controls.name.hasError('maxlength')) {
+        <mat-error>Must not exceed {{ constraints.MAX_NAME_LENGTH }} characters.</mat-error>
+      } @else if (form.controls.name.hasError('server')) {
+        <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="two-column-row">
+      <mat-form-field appearance="outline">
+        <mat-label>SKU</mat-label>
+        <input
+          matInput
+          formControlName="sku"
+          [maxlength]="constraints.MAX_SKU_LENGTH"
+          placeholder="Optional"
+        />
+        @if (form.controls.sku.hasError('maxlength')) {
+          <mat-error>Must not exceed {{ constraints.MAX_SKU_LENGTH }} characters.</mat-error>
+        } @else if (form.controls.sku.hasError('server')) {
+          <mat-error>{{ form.controls.sku.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          <mat-option [value]="null">Uncategorized</mat-option>
+          @for (category of data.categories; track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.categoryId.hasError('server')) {
+          <mat-error>{{ form.controls.categoryId.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="two-column-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Price (EUR)</mat-label>
+        <input matInput type="number" step="0.01" min="0" formControlName="price" required />
+        @if (form.controls.price.hasError('required')) {
+          <mat-error>Price is required.</mat-error>
+        } @else if (form.controls.price.hasError('min')) {
+          <mat-error>Price must be 0 or greater.</mat-error>
+        } @else if (form.controls.price.hasError('server')) {
+          <mat-error>{{ form.controls.price.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Stock quantity</mat-label>
+        <input matInput type="number" step="1" min="0" formControlName="stockQuantity" required />
+        @if (form.controls.stockQuantity.hasError('required')) {
+          <mat-error>Stock quantity is required.</mat-error>
+        } @else if (form.controls.stockQuantity.hasError('min')) {
+          <mat-error>Stock quantity must be 0 or greater.</mat-error>
+        } @else if (form.controls.stockQuantity.hasError('pattern')) {
+          <mat-error>Stock quantity must be a whole number.</mat-error>
+        } @else if (form.controls.stockQuantity.hasError('server')) {
+          <mat-error>{{ form.controls.stockQuantity.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="description"
+        [maxlength]="constraints.MAX_DESCRIPTION_LENGTH"
+        placeholder="Optional product notes"
+      ></textarea>
+      <mat-hint align="end">
+        {{ (form.controls.description.value ?? '').length }} /
+        {{ constraints.MAX_DESCRIPTION_LENGTH }}
+      </mat-hint>
+      @if (form.controls.description.hasError('maxlength')) {
+        <mat-error>
+          Must not exceed {{ constraints.MAX_DESCRIPTION_LENGTH }} characters.
+        </mat-error>
+      } @else if (form.controls.description.hasError('server')) {
+        <mat-error>{{ form.controls.description.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="submitting() || reloading()" (click)="onCancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="submitting() || reloading()">
+      {{ isEditMode ? 'Save changes' : 'Create product' }}
+    </button>
+  </mat-dialog-actions>
+</form>
