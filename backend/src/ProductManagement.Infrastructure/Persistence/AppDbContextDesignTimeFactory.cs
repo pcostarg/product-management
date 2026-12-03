@@ -9,7 +9,7 @@ internal sealed class AppDbContextDesignTimeFactory : IDesignTimeDbContextFactor
     {
         string connectionString =
             Environment.GetEnvironmentVariable($"ConnectionStrings__{AppDbContext.ConnectionStringName}")
-            ?? "Server=localhost,1433;Database=ProductManagement;User Id=sa;Password=DesignTimeOnly_NotUsed!;TrustServerCertificate=True;";
+            ?? "Server=127.0.0.1,1433;Database=ProductManagement;User Id=sa;Password=DesignTimeOnly_NotUsed!;TrustServerCertificate=True;";
 
         DbContextOptionsBuilder<AppDbContext> optionsBuilder = new();
         optionsBuilder.UseSqlServer(connectionString);

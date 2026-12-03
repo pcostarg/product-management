@@ -14,9 +14,15 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        string connectionString = configuration.GetConnectionString(AppDbContext.ConnectionStringName)
-            ?? throw new InvalidOperationException(
-                $"Connection string '{AppDbContext.ConnectionStringName}' was not found.");
+        string? connectionString = configuration.GetConnectionString(AppDbContext.ConnectionStringName);
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                $"Connection string '{AppDbContext.ConnectionStringName}' is missing or empty. " +
+                "Configure it via 'dotnet user-secrets' (Visual Studio: Manage User Secrets) or the " +
+                $"'ConnectionStrings__{AppDbContext.ConnectionStringName}' environment variable.");
+        }
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<AuditableEntityInterceptor>();

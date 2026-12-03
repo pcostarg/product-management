@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/project/">
+    <File Path="../.editorconfig" />
+    <File Path="../.env" />
+    <File Path="../.env.example" />
+    <File Path="../.gitignore" />
+    <File Path="../docker-compose.yml" />
+    <File Path="../README.md" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/ProductManagement.Api/ProductManagement.Api.csproj" />
     <Project Path="src/ProductManagement.Domain/ProductManagement.Domain.csproj" />

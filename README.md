@@ -46,7 +46,7 @@ The SQL Server 2022 Express container runs identically on Windows (Docker Deskto
 
 ```bash
 cd backend
-dotnet user-secrets --project src/ProductManagement.Api set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=ProductManagement;User Id=sa;Password=YOUR_SA_PASSWORD;TrustServerCertificate=True;"
+dotnet user-secrets --project src/ProductManagement.Api set "ConnectionStrings:DefaultConnection" "Server=127.0.0.1,1433;Database=ProductManagement;User Id=sa;Password=YOUR_SA_PASSWORD;TrustServerCertificate=True;"
 ```
 
 Run the API (in Development mode, EF Core migrations and idempotent database seeding run automatically on startup):
