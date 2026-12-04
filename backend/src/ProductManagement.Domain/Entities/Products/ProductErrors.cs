@@ -55,4 +55,7 @@ public static class ProductErrors
 
     public static Error CategoryNotFound(int categoryId) =>
         Error.NotFound("Products.CategoryNotFound", $"Category with ID '{categoryId}' was not found.");
+
+    public static readonly Error IdRangeExhausted =
+        Error.Conflict("Products.IdRangeExhausted", "No available 6-digit product identifiers remain.");
 }

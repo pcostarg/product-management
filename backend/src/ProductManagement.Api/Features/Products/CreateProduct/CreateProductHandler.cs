@@ -74,7 +74,28 @@ internal sealed class CreateProductHandler(IApplicationDbContext dbContext)
         }
 
         dbContext.Products.Add(product);
-        await dbContext.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+            when (product.Sku is not null
+                  && ex.IsUniqueConstraintViolation(DatabaseConstraints.ProductSkuIndexName))
+        {
+            return ProductErrors.DuplicateSku(product.Sku);
+        }
+        catch (DbUpdateException ex)
+            when (product.CategoryId.HasValue
+                  && ex.IsForeignKeyViolation(DatabaseConstraints.ProductCategoryForeignKeyName))
+        {
+            return ProductErrors.CategoryNotFound(product.CategoryId.Value);
+        }
+        catch (DbUpdateException ex)
+            when (ex.IsSequenceExhausted(DatabaseConstraints.ProductIdSequenceName))
+        {
+            return ProductErrors.IdRangeExhausted;
+        }
 
         return ProductResponse.FromEntity(product, categoryName);
     }

@@ -106,6 +106,18 @@ internal sealed class UpdateProductHandler(IApplicationDbContext dbContext)
         {
             return ProductErrors.ConcurrencyConflict(command.Id);
         }
+        catch (DbUpdateException ex)
+            when (product.Sku is not null
+                  && ex.IsUniqueConstraintViolation(DatabaseConstraints.ProductSkuIndexName))
+        {
+            return ProductErrors.DuplicateSku(product.Sku);
+        }
+        catch (DbUpdateException ex)
+            when (product.CategoryId.HasValue
+                  && ex.IsForeignKeyViolation(DatabaseConstraints.ProductCategoryForeignKeyName))
+        {
+            return ProductErrors.CategoryNotFound(product.CategoryId.Value);
+        }
 
         return ProductResponse.FromEntity(product, categoryName);
     }

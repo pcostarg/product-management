@@ -8,7 +8,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : DbContext(options), IApplicationDbContext
 {
     public const string DefaultSchema = "dbo";
-    public const string ProductIdSequenceName = "ProductIdSequence";
+    public const string ProductIdSequenceName = DatabaseConstraints.ProductIdSequenceName;
     public const string ConnectionStringName = "DefaultConnection";
 
     public DbSet<Product> Products => Set<Product>();
