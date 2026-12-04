@@ -24,30 +24,23 @@ export class ProductsStore {
   private readonly _page = signal<number>(1);
   private readonly _pageSize = signal<number>(PRODUCT_CONSTRAINTS.DEFAULT_PAGE_SIZE);
   private readonly _totalCount = signal<number>(0);
-  private readonly _totalPages = signal<number>(0);
-  private readonly _hasNextPage = signal<boolean>(false);
-  private readonly _hasPreviousPage = signal<boolean>(false);
   private readonly _filter = signal<ProductFilter>({ mode: 'all' });
   private readonly _selectedProduct = signal<ProductResponse | null>(null);
   private readonly _categories = signal<readonly CategoryResponse[]>([]);
-  private readonly _categoriesLoaded = signal<boolean>(false);
   private readonly _loading = signal<boolean>(false);
   private readonly _detailLoading = signal<boolean>(false);
   private readonly _mutating = signal<boolean>(false);
   private readonly _error = signal<ApiError | null>(null);
   private readonly _detailError = signal<ApiError | null>(null);
+  private categoriesLoaded = false;
 
   readonly products = this._products.asReadonly();
   readonly page = this._page.asReadonly();
   readonly pageSize = this._pageSize.asReadonly();
   readonly totalCount = this._totalCount.asReadonly();
-  readonly totalPages = this._totalPages.asReadonly();
-  readonly hasNextPage = this._hasNextPage.asReadonly();
-  readonly hasPreviousPage = this._hasPreviousPage.asReadonly();
   readonly filter = this._filter.asReadonly();
   readonly selectedProduct = this._selectedProduct.asReadonly();
   readonly categories = this._categories.asReadonly();
-  readonly categoriesLoaded = this._categoriesLoaded.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly detailLoading = this._detailLoading.asReadonly();
   readonly mutating = this._mutating.asReadonly();
@@ -153,13 +146,13 @@ export class ProductsStore {
   }
 
   async loadCategories(force = false): Promise<readonly CategoryResponse[]> {
-    if (!force && this._categoriesLoaded()) {
+    if (!force && this.categoriesLoaded) {
       return this._categories();
     }
 
     const categories = await firstValueFrom(this.api.getCategories());
     this._categories.set(categories);
-    this._categoriesLoaded.set(true);
+    this.categoriesLoaded = true;
     return categories;
   }
 
@@ -252,9 +245,6 @@ export class ProductsStore {
     this._page.set(response.page);
     this._pageSize.set(response.pageSize);
     this._totalCount.set(response.totalCount);
-    this._totalPages.set(response.totalPages);
-    this._hasNextPage.set(response.hasNextPage);
-    this._hasPreviousPage.set(response.hasPreviousPage);
   }
 
   private syncUpdatedProduct(updated: ProductResponse): void {

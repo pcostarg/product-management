@@ -40,6 +40,10 @@ internal sealed class DecrementStockHandler(
 
         DateTimeOffset utcNow = timeProvider.GetUtcNow();
 
+        // Deliberate trade-off vs. loading the domain entity + SaveChangesAsync:
+        // An atomic conditional SQL update prevents lost updates, negative stock, and RowVersion
+        // retry storms under concurrent decrements; UpdatedAtUtc is set explicitly because
+        // ExecuteUpdateAsync bypasses SaveChangesInterceptor.
         int affectedRows = await dbContext.Products
             .Where(p => p.Id == command.Id && p.StockQuantity >= command.Quantity)
             .ExecuteUpdateAsync(setters => setters

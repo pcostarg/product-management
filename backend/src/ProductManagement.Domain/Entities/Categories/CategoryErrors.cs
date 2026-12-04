@@ -4,9 +4,6 @@ namespace ProductManagement.Domain.Entities.Categories;
 
 public static class CategoryErrors
 {
-    public static Error NotFound(int id) =>
-        Error.NotFound("Categories.NotFound", $"Category with ID '{id}' was not found.");
-
     public static readonly Error NameRequired =
         Error.Validation("Categories.NameRequired", "Category name is required.");
 

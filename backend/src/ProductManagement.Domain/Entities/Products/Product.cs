@@ -98,38 +98,6 @@ public sealed class Product : Entity<int>
         return Result.Success();
     }
 
-    public Result AddStock(int quantity)
-    {
-        if (quantity <= 0)
-        {
-            return ProductErrors.InvalidStockQuantity;
-        }
-
-        if (StockQuantity > int.MaxValue - quantity)
-        {
-            return ProductErrors.StockOverflow;
-        }
-
-        StockQuantity += quantity;
-        return Result.Success();
-    }
-
-    public Result DecrementStock(int quantity)
-    {
-        if (quantity <= 0)
-        {
-            return ProductErrors.InvalidStockQuantity;
-        }
-
-        if (quantity > StockQuantity)
-        {
-            return ProductErrors.InsufficientStock(Id, StockQuantity, quantity);
-        }
-
-        StockQuantity -= quantity;
-        return Result.Success();
-    }
-
     private static Result<(string Name, string? Description, string? Sku)> ValidateAndNormalize(
         string name,
         string? description,

@@ -27,7 +27,7 @@ internal static class ProductQueryExtensions
         return new PagedResponse<ProductResponse>(items, page, pageSize, totalCount);
     }
 
-    public static async Task<IReadOnlyList<ProductResponse>> ToProductResponseListAsync(
+    private static async Task<IReadOnlyList<ProductResponse>> ToProductResponseListAsync(
         this IQueryable<Product> query,
         CancellationToken cancellationToken)
     {

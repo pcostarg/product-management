@@ -79,7 +79,7 @@ describe('ProductCatalog', () => {
         provideRouter([]),
         { provide: ProductsStore, useValue: storeMock },
         { provide: MatDialog, useValue: { open: vi.fn() } },
-        { provide: NotificationService, useValue: { success: vi.fn(), error: vi.fn(), info: vi.fn() } },
+        { provide: NotificationService, useValue: { success: vi.fn(), error: vi.fn() } },
       ],
     }).compileComponents();
   });

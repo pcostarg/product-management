@@ -1,7 +1,6 @@
 <Solution>
   <Folder Name="/project/">
     <File Path="../.editorconfig" />
-    <File Path="../.env" />
     <File Path="../.env.example" />
     <File Path="../.gitignore" />
     <File Path="../docker-compose.yml" />

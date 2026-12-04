@@ -48,6 +48,11 @@ public static class ProductErrors
     public static readonly Error InvalidStockRange =
         Error.Validation("Products.InvalidStockRange", "Minimum stock must be non-negative and less than or equal to maximum stock.");
 
+    public static readonly Error InvalidRowVersion =
+        Error.Validation(
+            "Products.InvalidRowVersion",
+            "RowVersion must be a valid 8-byte Base64-encoded concurrency token.");
+
     public static Error ConcurrencyConflict(int id) =>
         Error.Conflict(
             "Products.ConcurrencyConflict",

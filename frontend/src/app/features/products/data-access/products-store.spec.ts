@@ -64,7 +64,6 @@ describe('ProductsStore', () => {
   let notificationMock: {
     success: ReturnType<typeof vi.fn>;
     error: ReturnType<typeof vi.fn>;
-    info: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -84,7 +83,6 @@ describe('ProductsStore', () => {
     notificationMock = {
       success: vi.fn(),
       error: vi.fn(),
-      info: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -111,9 +109,6 @@ describe('ProductsStore', () => {
     expect(apiMock.getProducts).toHaveBeenCalledWith(1, 10);
     expect(store.products()).toEqual(items);
     expect(store.totalCount()).toBe(15);
-    expect(store.totalPages()).toBe(2);
-    expect(store.hasNextPage()).toBe(true);
-    expect(store.hasPreviousPage()).toBe(false);
     expect(store.loading()).toBe(false);
     expect(store.isEmpty()).toBe(false);
     expect(store.totalStockOnPage()).toBe(30);

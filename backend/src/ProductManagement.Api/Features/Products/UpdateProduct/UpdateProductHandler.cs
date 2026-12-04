@@ -50,9 +50,7 @@ internal sealed class UpdateProductHandler(IApplicationDbContext dbContext)
         {
             if (!RowVersionParser.TryParse(command.RowVersion, out byte[] rowVersion))
             {
-                return Error.Validation(
-                    "Products.InvalidRowVersion",
-                    "RowVersion must be a valid 8-byte Base64-encoded concurrency token.");
+                return ProductErrors.InvalidRowVersion;
             }
 
             dbContext.SetOriginalRowVersion(product, rowVersion);

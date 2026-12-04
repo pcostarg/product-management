@@ -13,10 +13,6 @@ export class NotificationService {
     this.open(message, 'snack-error', 5500);
   }
 
-  info(message: string): void {
-    this.open(message, 'snack-info', 4000);
-  }
-
   private open(message: string, panelClass: string, duration: number): void {
     this.snackBar.open(message, 'Dismiss', {
       duration,
